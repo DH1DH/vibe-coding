@@ -1,6 +1,9 @@
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.SceneManagement;
+#if UNITY_EDITOR
+using UnityEditor.SceneManagement;
+#endif
 
 public class WeaponSystem : MonoBehaviour
 {
@@ -18,7 +21,7 @@ public class WeaponSystem : MonoBehaviour
     [SerializeField] private LayerMask hitMask = ~0;
 
     [Header("Enemy Settings")]
-    [SerializeField] private float enemyMaxHp = 100f;
+    [SerializeField] private float enemyMaxHp = 200f;
 
     private readonly float[] nextFireTime = new float[2];
     private int currentIndex;
@@ -32,6 +35,7 @@ public class WeaponSystem : MonoBehaviour
         hud = hudRef;
         if (buffOverride != null) buffGunConfig = buffOverride;
         if (payoffOverride != null) payoffGunConfig = payoffOverride;
+        EnsureConfigs();
     }
 
     private void Start()
@@ -47,7 +51,7 @@ public class WeaponSystem : MonoBehaviour
     {
         HandleSwitchInput();
         HandleFireInput();
-        if (Input.GetKeyDown(KeyCode.R)) SceneManager.LoadScene(SceneManager.GetActiveScene().name);
+        if (Input.GetKeyDown(KeyCode.R)) RestartScene();
     }
 
     public void RegisterEnemy(EnemyHealth enemy)
@@ -61,7 +65,7 @@ public class WeaponSystem : MonoBehaviour
     private void RefreshEnemyList()
     {
         trackedEnemies.Clear();
-        foreach (var enemy in FindObjectsOfType<EnemyHealth>()) RegisterEnemy(enemy);
+        foreach (var enemy in Object.FindObjectsByType<EnemyHealth>(FindObjectsSortMode.None)) RegisterEnemy(enemy);
     }
 
     private void HandleEnemyDeath(EnemyHealth enemy)
@@ -160,6 +164,26 @@ public class WeaponSystem : MonoBehaviour
             payoffGunConfig.payoffBonusPerStack = 10f;
             payoffGunConfig.consumeStacksOnPayoff = true;
             payoffGunConfig.hitMarkerColor = Color.yellow;
+        }
+    }
+
+    private static void RestartScene()
+    {
+        var scene = SceneManager.GetActiveScene();
+#if UNITY_EDITOR
+        if (scene.buildIndex < 0 && !string.IsNullOrEmpty(scene.path))
+        {
+            EditorSceneManager.LoadSceneInPlayMode(scene.path, new LoadSceneParameters(LoadSceneMode.Single));
+            return;
+        }
+#endif
+        if (scene.buildIndex >= 0)
+        {
+            SceneManager.LoadScene(scene.buildIndex);
+        }
+        else if (!string.IsNullOrEmpty(scene.name))
+        {
+            SceneManager.LoadScene(scene.name);
         }
     }
 }

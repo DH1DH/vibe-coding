@@ -4,12 +4,42 @@
 [Bb]uild/
 [Bb]uilds/
 [Ll]ogs/
-UserSettings/
+[Uu]ser[Ss]ettings/
 MemoryCaptures/
+
+# IDEs and editors
+.vs/
+.vscode/
+.idea/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Visual Studio / MonoDevelop / Rider
 *.csproj
+*.unityproj
 *.sln
+*.suo
 *.user
+*.userprefs
 *.pidb
 *.booproj
 *.svd
 *.pdb
+*.mdb
+*.opendb
+*.VC.db
+
+# Unity generated meta for ignored files
+*.pidb.meta
+*.pdb.meta
+*.mdb.meta
+
+# Builds / packages / logs
+*.apk
+*.unitypackage
+sysinfo.txt
+*.log
+*.tmp
+*.bak
