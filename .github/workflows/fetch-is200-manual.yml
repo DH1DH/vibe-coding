@@ -1,0 +1,26 @@
+name: fetch-is200-manual
+on:
+  push:
+    branches: [tmp-is200-manual-fetch]
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download manual
+        run: |
+          python - <<'PY'
+          import urllib.request
+          url='https://lexus-bulgaria.com/IS200_Owners_Manual.pdf'
+          req=urllib.request.Request(url, headers={'User-Agent':'Mozilla/5.0'})
+          with urllib.request.urlopen(req, timeout=120) as r, open('Lexus_IS200_Owners_Manual.pdf','wb') as f:
+              while True:
+                  b=r.read(1024*1024)
+                  if not b: break
+                  f.write(b)
+          PY
+          ls -lh Lexus_IS200_Owners_Manual.pdf
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Lexus_IS200_Owners_Manual
+          path: Lexus_IS200_Owners_Manual.pdf
+          compression-level: 0
